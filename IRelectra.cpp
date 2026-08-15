@@ -18,10 +18,11 @@ IRelectra::IRelectra(IRsend* remote) : _remote(remote)
 {}
 
 // Sends the specified configuration to the IR led
-bool IRelectra::sendElectra(bool power, IRElectraMode mode, IRElectraFan fan, int temperature, bool swing, bool sleep)
+bool IRelectra::sendElectra(bool power, IRElectraMode mode, IRElectraFan fan, int temperature, bool swing, bool sleep, bool iFeel)
 {
     // get the data representing the configuration
     uint64_t code = encodeElectra(power, mode, fan, temperature, swing, sleep);
+    if (iFeel) code |= (1ULL << 17);
     
     // get the raw data itself with headers, repetition, etc.
     std::vector<unsigned int> data = generateSignal(code);
@@ -29,6 +30,21 @@ bool IRelectra::sendElectra(bool power, IRElectraMode mode, IRElectraFan fan, in
     // send using HW.
     _remote->sendRaw(data.data(), data.size(), 33);
     
+    return true;
+}
+
+// Sends the room temperature to the A/C (for I-Feel)
+bool IRelectra::sendTemperature(int temperature)
+{
+    temperature -= 15;
+    uint64_t code = (1ULL << 16) | (1ULL << 1) | ((uint64_t)(temperature & 0x0F) << 19);
+
+    // get the raw data itself with headers, repetition, etc.
+    std::vector<unsigned int> data = generateSignal(code);
+
+    // send using HW.
+    _remote->sendRaw(data.data(), data.size(), 33);
+
     return true;
 }
 
