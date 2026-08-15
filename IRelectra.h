@@ -35,7 +35,9 @@ public:
     IRelectra(IRsend* remote);
     
     // Send an IR packet with the given parameters.
-    bool sendElectra(bool power, IRElectraMode mode, IRElectraFan fan, int temperature, bool swing, bool sleep);
+    bool sendElectra(bool power, IRElectraMode mode, IRElectraFan fan, int temperature, bool swing, bool sleep, bool iFeel = false);
+    // Send the room temperature to the A/C (for I-Feel).
+    bool sendTemperature(int temperature);
 
 private:
     IRsend* _remote;
